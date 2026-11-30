@@ -18,6 +18,18 @@
   .cats button { flex-shrink: 0; min-width: 0; padding: 6px 12px; font-size: 14px; background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; }
   .cats button.on { background: #fff; color: #1e40af; font-weight: 700; }
   .emptyCat { grid-column: 1 / -1; text-align: center; color: #6b7280; padding: 24px 0; font-size: 14px; }
+  details.textIn { background: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+  details.textIn summary { font-weight: 700; font-size: 15px; cursor: pointer; }
+  .tiHelp { font-size: 12px; color: #4b5563; line-height: 1.7; margin: 8px 0; }
+  #tiText { width: 100%; font: inherit; font-size: 16px; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
+  .tiBtns { display: flex; gap: 8px; margin-top: 8px; }
+  .tiBtns button { flex: 1; font-size: 15px; padding: 8px 0; }
+  .tiBtns button:disabled { opacity: .4; cursor: default; }
+  #tiResult { margin-top: 10px; font-size: 13px; }
+  .tiRow { padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
+  .tiRow.err { color: #b91c1c; }
+  .tiRow small { color: #6b7280; }
+  .tiOk { color: #15803d; font-weight: 700; }
   .cat { font-size: 11px; color: #1e40af; font-weight: 700; margin-bottom: 2px; }
   main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 40px; }
   .notice { display: none; background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
@@ -105,6 +117,23 @@
 <main>
   <div class="notice" id="notice"></div>
   <div class="summary"><span id="totalLabel">총 재고</span><b id="total">0 개</b></div>
+
+  <details class="textIn">
+    <summary>📝 텍스트로 재고 입력</summary>
+    <p class="tiHelp">
+      한 줄에 하나씩 적으세요.<br>
+      · <b>몽스포츠 1번 3개 출고</b> (3개 빠짐)<br>
+      · <b>서구 2번 10개 입고</b> (10개 들어옴)<br>
+      · <b>푸르지오 4번 재고 20</b> (재고를 20으로 맞춤, 하루 실사용)<br>
+      · 카테고리가 같은 번호로 여러 개면 카테고리를 함께 적어 주세요.
+    </p>
+    <textarea id="tiText" rows="5" placeholder="몽스포츠 1번 3개 출고"></textarea>
+    <div class="tiBtns">
+      <button id="tiCheck">확인</button>
+      <button id="tiApply" class="plus" disabled>반영하기</button>
+    </div>
+    <div id="tiResult"></div>
+  </details>
   <div id="list"></div>
 
   <div class="toolbar">
@@ -416,6 +445,99 @@ $('list').addEventListener('click', async e => {
   if (act === 'zoom') return openZoom(id);
   const delta = act === 'plus' ? 1 : -1;
   await backend.changeStock(id, s => s + delta, who());
+});
+
+/* ----- 텍스트 재고 입력 ----- */
+const normText = s => String(s).replace(/\s+/g, '').toLowerCase();
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// 한 줄을 해석: 카테고리 · 상품(이름 또는 N번) · 수량 · 입고/출고 또는 재고 직접 입력
+function parseLine(line, products) {
+  const cat = CATEGORIES.find(c => line.includes(c)) || null;
+  let q = cat ? line.replace(cat, ' ') : line;
+  const pool = cat ? products.filter(p => p.category === cat) : products;
+  const nq = normText(q);
+
+  // 1) 상품 이름으로 찾기 (이름이 가장 긴 것 우선)
+  const byName = pool
+    .filter(p => normText(p.name) && nq.includes(normText(p.name)))
+    .sort((a, b) => normText(b.name).length - normText(a.name).length);
+  let target = byName[0] || null;
+  let nameRe = null;
+  if (target) nameRe = new RegExp(normText(target.name).split('').map(reEsc).join('\\s*'));
+
+  // 2) 이름이 없으면 'N번'으로 찾기
+  if (!target) {
+    const m = q.match(/(\d+)\s*번/);
+    if (m) {
+      const hits = pool.filter(p => (normText(p.name).match(/(\d+)번/) || [])[1] === m[1]);
+      if (hits.length === 1) target = hits[0];
+      else if (hits.length > 1) return { error: '같은 번호 상품이 여러 개예요. 카테고리를 함께 적어 주세요' };
+    }
+  }
+  if (!target) return { error: '상품을 찾지 못했어요 (예: 몽스포츠 1번)' };
+
+  // 상품 부분을 지우고 수량만 해석
+  if (nameRe) q = q.replace(nameRe, ' ');
+  q = q.replace(/\d+\s*번/g, ' ');
+
+  const setM = q.match(/(재고|실사|=)\s*(\d+)/);
+  if (setM) return { product: target, mode: 'set', value: Number(setM[2]) };
+  const signM = q.match(/([+-])\s*(\d+)/);
+  if (signM) return { product: target, mode: 'delta', value: (signM[1] === '-' ? -1 : 1) * Number(signM[2]) };
+  const numM = q.match(/(\d+)/);
+  if (!numM) return { error: '수량을 찾지 못했어요 (예: 3개 출고)' };
+  const n = Number(numM[1]);
+  if (/출고|판매|나감|빼|차감/.test(q)) return { product: target, mode: 'delta', value: -n };
+  if (/입고|들어|추가|넣/.test(q)) return { product: target, mode: 'delta', value: n };
+  return { error: '입고인지 출고인지 적어 주세요 (예: 3개 출고)' };
+}
+
+// 줄마다 적용될 결과 미리 계산 (같은 상품이 여러 줄이면 순서대로 누적)
+function planChanges(text) {
+  const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+  const stock = Object.fromEntries(state.products.map(p => [p.id, p.stock]));
+  return lines.map(line => {
+    const r = parseLine(line, state.products);
+    if (r.error) return { line, error: r.error };
+    const before = stock[r.product.id];
+    const after = Math.max(0, r.mode === 'set' ? r.value : before + r.value);
+    stock[r.product.id] = after;
+    return { line, product: r.product, mode: r.mode, value: r.value, before, after };
+  });
+}
+
+let pendingPlan = null;
+function renderPlan(plan) {
+  $('tiResult').innerHTML = plan.map(x => x.error
+    ? `<div class="tiRow err">❌ ${esc(x.line)} <small>— ${esc(x.error)}</small></div>`
+    : `<div class="tiRow">✅ ${esc(x.product.name)} <small>(${esc(x.product.category || '미분류')})</small> : ${x.before} → <b>${x.after}</b>
+         <small>${x.mode === 'set' ? '직접 입력' : (x.value > 0 ? '입고 ' : '출고 ') + Math.abs(x.value) + '개'}</small></div>`).join('');
+}
+
+$('tiCheck').addEventListener('click', () => {
+  if (!$('tiText').value.trim()) {
+    pendingPlan = null;
+    $('tiResult').innerHTML = '<div class="tiRow err">내용을 적어 주세요</div>';
+    $('tiApply').disabled = true;
+    return;
+  }
+  pendingPlan = planChanges($('tiText').value);
+  renderPlan(pendingPlan);
+  $('tiApply').disabled = !pendingPlan.some(x => !x.error);
+});
+
+$('tiApply').addEventListener('click', async () => {
+  if (!pendingPlan) return;
+  const items = pendingPlan.filter(x => !x.error);
+  $('tiApply').disabled = true;
+  for (const it of items) {
+    if (it.mode === 'set') await backend.changeStock(it.product.id, () => it.value, who());
+    else await backend.changeStock(it.product.id, s => s + it.value, who());
+  }
+  $('tiText').value = '';
+  pendingPlan = null;
+  $('tiResult').innerHTML = `<div class="tiOk">${items.length}건 반영했어요</div>`;
 });
 
 /* ----- 상품 설정 창 ----- */
