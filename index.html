@@ -14,27 +14,44 @@
   .sub { font-size: 12px; opacity: .9; margin-top: 4px; }
   .who { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 13px; }
   .who button { min-width: 0; padding: 4px 10px; font-size: 12px; background: rgba(255,255,255,.2); color: #fff; }
-  main { max-width: 600px; margin: 0 auto; padding: 12px 12px 40px; }
+  .cats { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+  .cats button { flex-shrink: 0; min-width: 0; padding: 6px 12px; font-size: 14px; background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; }
+  .cats button.on { background: #fff; color: #1e40af; font-weight: 700; }
+  .emptyCat { grid-column: 1 / -1; text-align: center; color: #6b7280; padding: 24px 0; font-size: 14px; }
+  .cat { font-size: 11px; color: #1e40af; font-weight: 700; margin-bottom: 2px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 12px 12px 40px; }
   .notice { display: none; background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
   .summary { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 15px; }
-  .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border: 2px solid transparent; }
-  .card.low { border-color: #f59e0b; }
-  .thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-  .thumb.empty { display: flex; align-items: center; justify-content: center; background: #e5e7eb; font-size: 24px; }
-  .info { flex: 1; min-width: 0; }
-  .name { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .spec { font-size: 12px; color: #4b5563; white-space: pre-line; margin-top: 2px; }
-  .meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
-  .card.low .meta { color: #b45309; }
-  .stock { font-size: 28px; font-weight: 700; min-width: 56px; text-align: center; cursor: pointer; padding: 4px; }
-  .stock.low { color: #d97706; }
-  .btns { display: flex; flex-direction: column; gap: 6px; }
+  #list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 720px) { #list { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { #list { grid-template-columns: repeat(4, 1fr); } }
+  .card { background: #fff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,.06); border: 2px solid transparent; }
+  .card.low { border-color: #ef4444; }
+  .photo { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f3f4f6; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .photo .empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .lowTag { position: absolute; top: 6px; left: 6px; width: 26px; height: 26px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 16px; font-weight: 800; display: none; align-items: center; justify-content: center; }
+  .lowTag.on { display: flex; }
+  #zoomDlg { border: none; padding: 0; background: transparent; width: auto; max-width: 95vw; max-height: 95vh; overflow: visible; }
+  #zoomDlg::backdrop { background: rgba(0,0,0,.85); }
+  #zoomImg { display: block; max-width: 95vw; max-height: 90vh; border-radius: 8px; }
+  .info { padding: 8px 10px 0; min-width: 0; }
+  .name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spec { font-size: 11px; color: #4b5563; white-space: pre-line; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .card.low .meta { color: #b91c1c; }
+  .stockRow { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 0; }
+  .stock { font-size: 26px; font-weight: 800; cursor: pointer; }
+  .stock.low { color: #dc2626; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px 10px; }
+  .btns button { padding: 8px 0; min-width: 0; font-size: 15px; }
   button { font: inherit; font-size: 16px; border: none; border-radius: 8px; background: #e5e7eb; padding: 8px 14px; min-width: 56px; cursor: pointer; }
   button.plus { background: #2563eb; color: #fff; }
   button.minus { background: #ef4444; color: #fff; }
   button.icon { background: transparent; padding: 4px 6px; min-width: 0; font-size: 16px; }
-  .toolbar { margin: 4px 0 8px; }
-  .toolbar button { width: 100%; background: #fff; font-size: 14px; }
+  .toolbar { display: flex; gap: 8px; margin: 4px 0 8px; }
+  .toolbar button { flex: 1; background: #fff; font-size: 14px; }
+  .toolbar button.plus { background: #2563eb; color: #fff; }
   h2 { font-size: 15px; margin: 18px 4px 8px; }
   .log { background: #fff; border-radius: 12px; padding: 4px 12px; font-size: 13px; }
   .log div { padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
@@ -44,6 +61,7 @@
   dialog label { font-size: 13px; color: #374151; margin-top: 6px; }
   dialog input, dialog textarea { font: inherit; font-size: 16px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; }
   dialog textarea { resize: vertical; }
+  dialog select { font: inherit; font-size: 16px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; background: #fff; }
   dialog .editPhoto { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; background: #f3f4f6; margin-top: 4px; }
   dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
   dialog .row button { min-width: 80px; }
@@ -81,14 +99,18 @@
     <span id="whoLabel"></span>
     <button id="logoutBtn">로그아웃</button>
   </div>
+  <nav class="cats" id="cats"></nav>
 </header>
 
 <main>
   <div class="notice" id="notice"></div>
-  <div class="summary"><span>총 재고</span><b id="total">0 개</b></div>
+  <div class="summary"><span id="totalLabel">총 재고</span><b id="total">0 개</b></div>
   <div id="list"></div>
 
-  <div class="toolbar"><button id="exportBtn">📄 재고 CSV 내보내기</button></div>
+  <div class="toolbar">
+    <button id="addBtn" class="plus">➕ 상품 추가</button>
+    <button id="exportBtn">📄 CSV 내보내기</button>
+  </div>
 
   <h2>최근 변경 기록</h2>
   <div class="log" id="log"></div>
@@ -97,7 +119,7 @@
 
 <dialog id="editDlg">
   <form id="editForm">
-    <b>상품 설정</b>
+    <b id="editTitle">상품 설정</b>
     <label for="editName">상품 이름</label>
     <input id="editName" maxlength="30">
     <label for="editSpec">스펙 (소재, 사이즈, 색상, 가격 등)</label>
@@ -108,6 +130,8 @@
       <input id="editFile" type="file" accept="image/*" style="width:auto">
       <button type="button" id="photoDelBtn">사진 삭제</button>
     </div>
+    <label for="editCat">카테고리</label>
+    <select id="editCat"></select>
     <label for="editMin">재고 부족 기준 (이 수량 이하이면 경고)</label>
     <input id="editMin" type="number" min="0" inputmode="numeric">
     <label for="editStock">재고 직접 입력</label>
@@ -117,6 +141,10 @@
       <button type="submit" class="plus">저장</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="zoomDlg">
+  <img id="zoomImg" alt="">
 </dialog>
 
 <script type="module">
@@ -136,10 +164,11 @@ const FIREBASE_CONFIG = {
   appId: "1:2363004959:web:e36595e3b84d26585b9d2a"
 };
 
+const CATEGORIES = ['몽스포츠', '서구', '푸르지오', '서한'];
 const PRODUCT_COUNT = 10;
 const DEFAULT_MIN = 5;
 const LOG_LIMIT = 30;
-const PHOTO_MAX_PX = 360;
+const PHOTO_MAX_PX = 600; // 큰 화면으로 봐도 선명하도록 600px (새로 올린 사진부터 적용)
 const LOCAL_KEY = 'sock-inventory-v1';
 const WHO_KEY = 'sock-inventory-who';
 
@@ -153,19 +182,20 @@ function defaultProducts() {
   for (let i = 1; i <= PRODUCT_COUNT; i++) o[`p${i}`] = { name: `양말 ${i}번`, stock: 0, minStock: DEFAULT_MIN };
   return o;
 }
+// 상품 목록은 데이터에 있는 것을 그대로 씀 (id의 숫자 순서대로 정렬)
+const idNum = id => Number(String(id).replace(/\D/g, '')) || 0;
 function normalizeProducts(obj = {}) {
-  const defs = defaultProducts();
-  return Object.keys(defs).map(id => {
-    const o = obj[id] || {};
-    return {
+  return Object.entries(obj || {})
+    .map(([id, o]) => ({
       id,
-      name: o.name || defs[id].name,
-      stock: Number(o.stock) || 0,
-      minStock: Number(o.minStock ?? DEFAULT_MIN),
-      spec: o.spec || '',
-      photo: o.photo || '',
-    };
-  });
+      name: o?.name || '이름 없음',
+      stock: Number(o?.stock) || 0,
+      minStock: Number(o?.minStock ?? DEFAULT_MIN),
+      spec: o?.spec || '',
+      category: o?.category || '',
+      photo: o?.photo || '',
+    }))
+    .sort((a, b) => idNum(a.id) - idNum(b.id));
 }
 function normalizeLogs(obj) {
   return Object.values(obj || {})
@@ -173,7 +203,7 @@ function normalizeLogs(obj) {
     .slice(0, LOG_LIMIT);
 }
 // 로컬 저장용: id를 뺀 실제 저장 필드만 남김
-const toStored = p => ({ name: p.name, minStock: p.minStock, stock: p.stock, spec: p.spec || '', photo: p.photo || '' });
+const toStored = p => ({ name: p.name, category: p.category || '', minStock: p.minStock, stock: p.stock, spec: p.spec || '', photo: p.photo || '' });
 
 /* 사진 크기 줄이기: 가로/세로 최대 360px, JPEG로 압축 (데이터베이스에 함께 저장하기 위해) */
 function resizeImage(file) {
@@ -199,6 +229,8 @@ function localBackend() {
   const load = () => { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}; } catch { return {}; } };
   const save = d => localStorage.setItem(LOCAL_KEY, JSON.stringify(d));
   const listeners = [];
+  // 처음 한 번만 기본 상품 10개를 만들어 둠
+  if (!load().products) save({ ...load(), products: defaultProducts() });
   const view = () => { const d = load(); return { products: normalizeProducts(d.products), logs: normalizeLogs(d.logs) }; };
   const notify = () => listeners.forEach(cb => cb(view()));
   window.addEventListener('storage', e => { if (e.key === LOCAL_KEY) notify(); });
@@ -218,6 +250,13 @@ function localBackend() {
         const key = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
         d.logs[key] = { productId: id, delta: after - before, by, at: Date.now() };
       }
+      save(d); notify();
+    },
+    async addProduct(patch) {
+      const d = load();
+      d.products ??= {};
+      const id = 'p' + Date.now();
+      d.products[id] = { name: patch.name, category: patch.category || '', minStock: patch.minStock, stock: patch.stock || 0, spec: patch.spec || '', photo: patch.photo || '' };
       save(d); notify();
     },
     async updateProduct(id, patch) {
@@ -267,6 +306,10 @@ async function firebaseBackend() {
       });
       if (delta !== 0) await push(ref(database, 'logs'), { productId: id, delta, by, at: Date.now() });
     },
+    async addProduct(patch) {
+      const id = 'p' + Date.now();
+      await set(ref(database, `products/${id}`), { name: patch.name, category: patch.category || '', minStock: patch.minStock, stock: patch.stock || 0, spec: patch.spec || '', photo: patch.photo || '' });
+    },
     async updateProduct(id, patch) {
       await update(ref(database, `products/${id}`), patch);
     },
@@ -309,30 +352,53 @@ let backend;
 let state = { products: [], logs: [] };
 let editId = null;
 let editOrigStock = 0;
+let currentCat = '전체';
 let pendingPhoto; // undefined: 변경 없음, '': 사진 삭제, 문자열: 새 사진
 
 const who = () => currentUser() || '익명';
 
+/* ----- 카테고리 탭 ----- */
+function renderCats() {
+  $('cats').innerHTML = ['전체', ...CATEGORIES].map(c => `<button data-cat="${esc(c)}" class="${c === currentCat ? 'on' : ''}">${esc(c)}</button>`).join('');
+}
+$('cats').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]');
+  if (!b) return;
+  currentCat = b.dataset.cat;
+  renderCats();
+  render();
+});
+$('editCat').innerHTML = ['<option value="">미분류</option>', ...CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`)].join('');
+renderCats();
+
 function render() {
   const isLow = p => p.stock <= p.minStock;
-  const total = state.products.reduce((a, p) => a + p.stock, 0);
+  const shown = currentCat === '전체' ? state.products : state.products.filter(p => p.category === currentCat);
+  const total = shown.reduce((a, p) => a + p.stock, 0);
   $('total').textContent = total.toLocaleString() + ' 개';
+  $('totalLabel').textContent = currentCat === '전체' ? '총 재고' : `${currentCat} 재고`;
 
-  $('list').innerHTML = state.products.map(p => `
+  $('list').innerHTML = shown.length ? shown.map(p => `
     <div class="card ${isLow(p) ? 'low' : ''}">
-      ${p.photo ? `<img class="thumb" src="${esc(p.photo)}" alt="">` : `<div class="thumb empty">🧦</div>`}
+      <div class="photo">
+        ${p.photo ? `<img data-act="zoom" data-id="${p.id}" src="${esc(p.photo)}" alt="">` : `<div class="empty">🧦</div>`}
+        <span class="lowTag ${isLow(p) ? 'on' : ''}">!</span>
+      </div>
       <div class="info">
+        <div class="cat">${p.category ? esc(p.category) : '미분류'}</div>
         <div class="name">${esc(p.name)}</div>
         ${p.spec ? `<div class="spec">${esc(p.spec)}</div>` : ''}
-        <div class="meta">${isLow(p) ? '⚠️ 재고 부족 · ' : ''}기준 ${p.minStock}개 이하면 경고</div>
+        <div class="meta">${isLow(p) ? '⚠️ 재고 부족 · ' : ''}기준 ${p.minStock}개 이하</div>
       </div>
-      <button class="icon" data-act="edit" data-id="${p.id}" title="설정">✏️</button>
-      <div class="stock ${isLow(p) ? 'low' : ''}" data-act="edit" data-id="${p.id}">${p.stock}</div>
+      <div class="stockRow">
+        <div class="stock ${isLow(p) ? 'low' : ''}" data-act="edit" data-id="${p.id}">${p.stock}</div>
+        <button class="icon" data-act="edit" data-id="${p.id}" title="설정">✏️</button>
+      </div>
       <div class="btns">
-        <button class="plus" data-act="plus" data-id="${p.id}">+1</button>
         <button class="minus" data-act="minus" data-id="${p.id}">−1</button>
+        <button class="plus" data-act="plus" data-id="${p.id}">+1</button>
       </div>
-    </div>`).join('');
+    </div>`).join('') : '<div class="emptyCat">이 카테고리에 상품이 없어요</div>';
 
   const names = Object.fromEntries(state.products.map(p => [p.id, p.name]));
   $('log').innerHTML = state.logs.length
@@ -347,6 +413,7 @@ $('list').addEventListener('click', async e => {
   if (!el) return;
   const { act, id } = el.dataset;
   if (act === 'edit') return openEdit(id);
+  if (act === 'zoom') return openZoom(id);
   const delta = act === 'plus' ? 1 : -1;
   await backend.changeStock(id, s => s + delta, who());
 });
@@ -362,9 +429,11 @@ function openEdit(id) {
   const p = state.products.find(x => x.id === id);
   editId = id;
   editOrigStock = p.stock;
+  $('editTitle').textContent = '상품 설정';
   pendingPhoto = undefined;
   $('editName').value = p.name;
   $('editSpec').value = p.spec || '';
+  $('editCat').value = p.category || '';
   $('editMin').value = p.minStock;
   $('editStock').value = p.stock;
   $('editFile').value = '';
@@ -372,6 +441,33 @@ function openEdit(id) {
   dlg.showModal();
 }
 $('cancelBtn').addEventListener('click', () => dlg.close());
+
+/* ----- 새 상품 추가 ----- */
+function openNew() {
+  editId = null;
+  editOrigStock = 0;
+  pendingPhoto = undefined;
+  $('editTitle').textContent = '새 상품 추가';
+  $('editName').value = '';
+  $('editSpec').value = '';
+  $('editCat').value = currentCat !== '전체' ? currentCat : '';
+  $('editMin').value = DEFAULT_MIN;
+  $('editStock').value = 0;
+  $('editFile').value = '';
+  showEditPhoto('');
+  dlg.showModal();
+}
+$('addBtn').addEventListener('click', openNew);
+
+/* ----- 사진 크게 보기 ----- */
+const zoomDlg = $('zoomDlg');
+function openZoom(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p || !p.photo) return;
+  $('zoomImg').src = p.photo;
+  zoomDlg.showModal();
+}
+zoomDlg.addEventListener('click', () => zoomDlg.close());
 
 $('editFile').addEventListener('change', async e => {
   const file = e.target.files[0];
@@ -392,14 +488,24 @@ $('photoDelBtn').addEventListener('click', () => {
 
 $('editForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const p = state.products.find(x => x.id === editId);
-  const patch = {
-    name: $('editName').value.trim() || p.name,
-    minStock: Math.max(0, parseInt($('editMin').value, 10) || 0),
-    spec: $('editSpec').value.trim(),
-  };
-  if (pendingPhoto !== undefined) patch.photo = pendingPhoto;
+  const minStock = Math.max(0, parseInt($('editMin').value, 10) || 0);
   const stock = Math.max(0, parseInt($('editStock').value, 10) || 0);
+  const spec = $('editSpec').value.trim();
+  const category = $('editCat').value;
+
+  if (editId === null) {
+    // 새 상품 추가
+    const name = $('editName').value.trim();
+    if (!name) { alert('상품 이름을 입력해 주세요.'); return; }
+    dlg.close();
+    await backend.addProduct({ name, category, minStock, spec, stock, photo: pendingPhoto || '' });
+    return;
+  }
+
+  // 기존 상품 수정
+  const p = state.products.find(x => x.id === editId);
+  const patch = { name: $('editName').value.trim() || p.name, category, minStock, spec };
+  if (pendingPhoto !== undefined) patch.photo = pendingPhoto;
   dlg.close();
   await backend.updateProduct(editId, patch);
   if (stock !== editOrigStock) await backend.changeStock(editId, () => stock, who());
@@ -407,7 +513,7 @@ $('editForm').addEventListener('submit', async e => {
 
 /* ----- CSV 내보내기 ----- */
 $('exportBtn').addEventListener('click', () => {
-  const rows = [['상품', '재고', '부족기준', '스펙'], ...state.products.map(p => [p.name, p.stock, p.minStock, p.spec])];
+  const rows = [['상품', '카테고리', '재고', '부족기준', '스펙'], ...state.products.map(p => [p.name, p.category || '미분류', p.stock, p.minStock, p.spec])];
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
